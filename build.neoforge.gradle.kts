@@ -1,3 +1,6 @@
+import groovy.json.JsonSlurper
+import java.util.zip.ZipFile
+
 plugins {
     id("net.neoforged.moddev")
 }
@@ -91,6 +94,30 @@ tasks.named("createMinecraftArtifacts") {
 
 tasks.named<Jar>("jar") {
     from(layout.buildDirectory.file("mixin/omni.refmap.json"))
+}
+
+val checkClientMixins by tasks.registering {
+    group = "verification"
+    val jar = tasks.named<Jar>("jar").flatMap { it.archiveFile }
+    inputs.file(jar)
+    doLast {
+        ZipFile(jar.get().asFile).use { zip ->
+            val config = zip.getInputStream(zip.getEntry("$modId.mixins.json")).use {
+                JsonSlurper().parse(it) as Map<*, *>
+            }
+            // LivingEntity exists on both sides, but our jump hook reads LocalPlayer.input.
+            check("LivingEntityMixin" in (config["client"] as List<*>))
+            for (side in listOf("mixins", "server")) {
+                check("LivingEntityMixin" !in (config[side] as? List<*>).orEmpty()) {
+                    "LivingEntityMixin must not load on a dedicated server (#13)"
+                }
+            }
+        }
+    }
+}
+
+tasks.named("check") {
+    dependsOn(checkClientMixins)
 }
 
 tasks.register<Copy>("buildAndCollect") {

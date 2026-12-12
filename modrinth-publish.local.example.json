@@ -4,11 +4,11 @@
   "version_type": "release",
   "requested_status": "listed",
   "featured": false,
-  "environment": "client_and_server",
+  "environment": "client_only_server_optional",
   "skip_existing": true,
   "skip_existing_pairs": false,
-  "changelog": "Adds support for more Minecraft versions and mod loaders.",
-  "release_dir": "build/libs/1.2-OVERHAUL",
+  "changelog": "Added Minecraft 26.4 support and fixed a startup crash on NeoForge 1.21.1 servers.",
+  "release_dir": "build/libs/1.2.1-OVERHAUL",
   "name_template": "[{loader_upper}] Omni {release} for Minecraft {minecraft}",
   "version_number_template": "{release}+{minecraft}-{loader}"
 }

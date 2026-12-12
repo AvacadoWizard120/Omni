@@ -6,14 +6,12 @@
   "refmap": "omni.refmap.json",
   "client": [
     "InputMixin",
+    "LivingEntityMixin",
     "LocalPlayerMixin",
     "LocalCommandMixin",
     "ClientPacketListenerMixin"
   ],
   "injectors": {
     "defaultRequire": 1
-  },
-  "mixins": [
-    "LivingEntityMixin"
-  ]
+  }
 }

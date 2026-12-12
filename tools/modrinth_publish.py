@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CONFIG = ROOT / "modrinth-publish.local.json"
-DEFAULT_RELEASE_DIR = ROOT / "build" / "libs" / "1.2-OVERHAUL"
+DEFAULT_RELEASE_DIR = ROOT / "build" / "libs" / "1.2.1-OVERHAUL"
 PLAN_PATH = ROOT / "build" / "modrinth-upload-plan.json"
 RESULTS_PATH = ROOT / "build" / "modrinth-upload-results.json"
 API_BASE = "https://api.modrinth.com/v2"
@@ -288,7 +288,7 @@ def metadata_for(item, config, project_id):
         "file_parts": ["file"],
         "primary_file": "file",
     }
-    environment = config.get("environment", "client_and_server")
+    environment = config.get("environment", "client_only_server_optional")
     if environment:
         metadata["environment"] = environment
     requested_status = config.get("requested_status")

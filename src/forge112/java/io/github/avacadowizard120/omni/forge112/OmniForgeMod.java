@@ -5,7 +5,7 @@ import net.minecraftforge.fml.common.Mod;
 @Mod(
         modid = "omni",
         name = "Omni",
-        version = "1.2-OVERHAUL",
+        version = "1.2.1-OVERHAUL",
         acceptedMinecraftVersions = "[1.8,1.13)",
         clientSideOnly = true
 )

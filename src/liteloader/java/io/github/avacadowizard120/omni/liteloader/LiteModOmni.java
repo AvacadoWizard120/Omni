@@ -11,7 +11,7 @@ public final class LiteModOmni implements LiteMod {
 
     @Override
     public String getVersion() {
-        return "1.2-OVERHAUL";
+        return "1.2.1-OVERHAUL";
     }
 
     public void init() {

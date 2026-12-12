@@ -1,3 +1,9 @@
+import net.fabricmc.loom.LoomGradleExtension
+import net.fabricmc.loom.configuration.providers.minecraft.library.LibraryProcessor
+import net.fabricmc.loom.configuration.providers.minecraft.library.LibraryProcessorManager
+import net.fabricmc.loom.configuration.providers.minecraft.library.LibraryProcessorManager.LibraryProcessorFactory
+import net.fabricmc.loom.configuration.providers.minecraft.library.processors.LWJGL3UpgradeLibraryProcessor
+
 plugins {
     id("dev.kikugie.stonecutter")
     id("net.fabricmc.fabric-loom-remap") version "1.14-SNAPSHOT" apply false
@@ -9,6 +15,29 @@ plugins {
 }
 
 stonecutter active "1.21.1-fabric" /* [SC] DO NOT EDIT */
+
+// Loom's legacy LWJGL upgrade check can't parse 26.4's "3.4.3-mojang".
+// Keep Mojang's version and let the other processors handle platform natives.
+subprojects {
+    val loomPlugin = when (name) {
+        "26.4-fabric" -> "net.fabricmc.fabric-loom-remap"
+        "26.4-quilt" -> "org.quiltmc.loom"
+        else -> return@subprojects
+    }
+    pluginManager.withPlugin(loomPlugin) {
+        val processors = LoomGradleExtension.get(project).libraryProcessors
+        processors.set(LibraryProcessorManager.DEFAULT_LIBRARY_PROCESSORS.map { factory ->
+            LibraryProcessorFactory { platform, context ->
+                val processor = factory.apply(platform, context)
+                if (processor is LWJGL3UpgradeLibraryProcessor) {
+                    object : LibraryProcessor(platform, context) {
+                        override fun getApplicationResult() = ApplicationResult.DONT_APPLY
+                    }
+                } else processor
+            }
+        })
+    }
+}
 
 stonecutter parameters {
     constants.match(node.metadata.project.substringAfterLast('-'), "fabric", "quilt", "neoforge", "forge", "liteloader", "legacyfabric")

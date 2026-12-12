@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CONFIG = ROOT / "curseforge-publish.local.json"
-DEFAULT_RELEASE_DIR = ROOT / "build" / "libs" / "1.2-OVERHAUL"
+DEFAULT_RELEASE_DIR = ROOT / "build" / "libs" / "1.2.1-OVERHAUL"
 PLAN_PATH = ROOT / "build" / "curseforge-upload-plan.json"
 RESULTS_PATH = ROOT / "build" / "curseforge-upload-results.json"
 UPLOAD_ENDPOINT = "https://minecraft.curseforge.com/api/projects/{project_id}/upload-file"
@@ -217,7 +217,9 @@ def filter_existing_files(plan, existing_files, skip_pairs):
     skipped_names = []
     skipped_pairs = []
     for item in plan:
-        if item["file_name"] in file_names:
+        # CurseForge replaces '+' with '-' on newer uploads.
+        name = item["file_name"]
+        if name in file_names or name.replace("+", "-") in file_names:
             skipped_names.append(item)
             continue
         if skip_pairs and (item["loader"], item["minecraft"]) in pairs:
